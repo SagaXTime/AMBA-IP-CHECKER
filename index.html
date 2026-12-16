@@ -1,0 +1,1128 @@
+
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#f4c84a" />
+  <title>AMBA IP - CEK IP LO</title>
+
+  <style>
+    :root{
+      color-scheme:light;
+      --yellow:#f4c84a;
+      --ink:#24231f;
+      --muted:#77746c;
+      --line:#e9e5d9;
+      --paper:#fbfaf6;
+      --white:#fff
+    }
+
+    *{box-sizing:border-box}
+
+    body{
+      margin:0;
+      background:var(--paper);
+      color:var(--ink);
+      font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      min-height:100vh
+    }
+
+    .topbar{
+      height:76px;
+      border-bottom:1px solid var(--line);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:0 clamp(22px,6vw,88px);
+      background:rgba(251,250,246,.92)
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:11px;
+      font-size:19px;
+      font-weight:750;
+      letter-spacing:-.7px
+    }
+
+    .brand-mark{
+      width:32px;
+      height:32px;
+      background:var(--yellow);
+      border-radius:10px;
+      display:grid;
+      place-items:center
+    }
+
+    .brand-mark svg{width:19px;height:19px}
+
+    .header-right{
+      display:flex;
+      align-items:center;
+      gap:18px
+    }
+
+    .status{
+      font-size:12px;
+      color:var(--muted);
+      display:flex;
+      align-items:center;
+      gap:8px;
+      letter-spacing:.02em
+    }
+
+    .status-dot{
+      width:7px;
+      height:7px;
+      border-radius:50%;
+      background:#75a77a
+    }
+
+    /* CHECK IP BUTTON */
+
+    .check-ip-btn{
+      border:1px solid #e5ca70;
+      background:#fff9e8;
+      color:#51421b;
+      border-radius:9px;
+      padding:10px 15px;
+      font-size:11px;
+      font-weight:800;
+      letter-spacing:.04em;
+      cursor:pointer;
+      transition:.18s
+    }
+
+    .check-ip-btn:hover{
+      background:var(--yellow);
+      transform:translateY(-1px)
+    }
+
+    main{
+      width:min(880px,calc(100% - 40px));
+      margin:clamp(62px,11vh,112px) auto 70px
+    }
+
+    .eyebrow{
+      font-size:11px;
+      font-weight:700;
+      letter-spacing:.16em;
+      text-transform:uppercase;
+      color:#8a7a4a;
+      margin-bottom:17px
+    }
+
+    h1{
+      font-size:clamp(42px,7vw,68px);
+      line-height:1.02;
+      letter-spacing:-.065em;
+      margin:0;
+      max-width:650px;
+      font-weight:760
+    }
+
+    .intro{
+      font-size:15px;
+      line-height:1.7;
+      color:var(--muted);
+      max-width:470px;
+      margin:20px 0 38px
+    }
+
+    .panel{
+      background:var(--white);
+      border:1px solid var(--line);
+      border-radius:18px;
+      overflow:hidden;
+      box-shadow:0 12px 35px rgba(49,43,24,.045)
+    }
+
+    .panel-head{
+      padding:21px 25px;
+      border-bottom:1px solid var(--line);
+      display:flex;
+      align-items:center;
+      justify-content:space-between
+    }
+
+    .panel-title{
+      font-size:13px;
+      font-weight:700;
+      letter-spacing:-.1px
+    }
+
+    .panel-label{
+      font-size:11px;
+      color:var(--muted);
+      letter-spacing:.08em;
+      text-transform:uppercase
+    }
+
+    .result{
+      padding:30px 25px 26px;
+      min-height:165px;
+      display:flex;
+      flex-direction:column;
+      justify-content:center
+    }
+
+    .result-label{
+      font-size:11px;
+      text-transform:uppercase;
+      letter-spacing:.13em;
+      color:var(--muted);
+      margin-bottom:12px
+    }
+
+    .ip-row{
+      display:flex;
+      align-items:center;
+      gap:14px;
+      flex-wrap:wrap
+    }
+
+    #ipAddress{
+      font-size:clamp(27px,5vw,42px);
+      letter-spacing:-.055em;
+      font-weight:720;
+      line-height:1.2;
+      overflow-wrap:anywhere
+    }
+
+    .copy{
+      border:1px solid var(--line);
+      background:#fff;
+      border-radius:9px;
+      width:37px;
+      height:37px;
+      display:grid;
+      place-items:center;
+      cursor:pointer;
+      color:#68645a;
+      transition:background .18s,border-color .18s
+    }
+
+    .copy:hover{
+      background:#fff9e8;
+      border-color:#e5ca70
+    }
+
+    .copy svg{width:16px;height:16px}
+
+    #message{
+      font-size:12px;
+      color:var(--muted);
+      margin-top:13px;
+      min-height:17px
+    }
+
+    .actions{
+      padding:0 25px 25px;
+      display:flex;
+      align-items:center;
+      gap:15px
+    }
+
+    .lookup{
+      border:0;
+      background:var(--yellow);
+      color:#29251a;
+      border-radius:10px;
+      padding:13px 20px;
+      font-size:13px;
+      font-weight:750;
+      cursor:pointer;
+      display:flex;
+      align-items:center;
+      gap:10px;
+      transition:transform .15s,background .15s
+    }
+
+    .lookup:hover{
+      background:#edbd31;
+      transform:translateY(-1px)
+    }
+
+    .lookup:disabled{
+      opacity:.65;
+      cursor:wait;
+      transform:none
+    }
+
+    .lookup svg{width:16px;height:16px}
+
+    .hint{
+      font-size:11px;
+      color:#918d82;
+      line-height:1.5
+    }
+
+    .bottom-note{
+      display:flex;
+      align-items:flex-start;
+      gap:10px;
+      margin-top:20px;
+      color:#888478;
+      font-size:11px;
+      line-height:1.6;
+      max-width:620px
+    }
+
+    .bottom-note svg{
+      width:15px;
+      height:15px;
+      flex:none;
+      margin-top:1px
+    }
+
+    footer{
+      border-top:1px solid var(--line);
+      padding:20px clamp(22px,6vw,88px);
+      display:flex;
+      justify-content:space-between;
+      gap:15px;
+      color:#928e83;
+      font-size:11px
+    }
+
+    /* CHECK IP MODAL */
+
+    .modal-overlay{
+      position:fixed;
+      inset:0;
+      background:rgba(36,35,31,.38);
+      backdrop-filter:blur(3px);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding:20px;
+      z-index:100
+    }
+
+    .modal-overlay.active{display:flex}
+
+    .modal{
+      background:var(--paper);
+      border:1px solid var(--line);
+      border-radius:17px;
+      width:min(440px,100%);
+      padding:25px;
+      box-shadow:0 20px 60px rgba(0,0,0,.13);
+      animation:modalIn .2s ease
+    }
+
+    @keyframes modalIn{
+      from{opacity:0;transform:translateY(10px)}
+      to{opacity:1;transform:translateY(0)}
+    }
+
+    .modal-header{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:22px
+    }
+
+    .modal-title{
+      font-size:18px;
+      font-weight:750;
+      letter-spacing:-.5px
+    }
+
+    .close-modal{
+      border:0;
+      background:transparent;
+      color:#77746c;
+      font-size:24px;
+      cursor:pointer
+    }
+
+    .modal-description{
+      font-size:12px;
+      line-height:1.6;
+      color:var(--muted);
+      margin-bottom:20px
+    }
+
+    .ip-input-label{
+      font-size:11px;
+      font-weight:750;
+      color:#77746c;
+      display:block;
+      margin-bottom:9px;
+      text-transform:uppercase;
+      letter-spacing:.08em
+    }
+
+    .ip-input{
+      width:100%;
+      border:1px solid var(--line);
+      background:white;
+      border-radius:10px;
+      padding:14px;
+      font-size:14px;
+      color:var(--ink);
+      outline:none;
+      font-family:inherit;
+      transition:border .2s
+    }
+
+    .ip-input:focus{
+      border-color:#d8b63d
+    }
+
+    .start-btn{
+      margin-top:15px;
+      width:100%;
+      padding:14px;
+      background:var(--yellow);
+      border:0;
+      border-radius:10px;
+      font-weight:800;
+      color:#29251a;
+      cursor:pointer;
+      font-size:13px;
+      transition:.18s
+    }
+
+    .start-btn:hover{background:#edbd31}
+
+    .start-btn:disabled{
+      opacity:.6;
+      cursor:wait
+    }
+
+    /* INFORMATION SECTION */
+
+    .information{
+      margin-top:35px;
+      display:none
+    }
+
+    .information.show{display:block}
+
+    .section-heading{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:15px;
+      gap:10px
+    }
+
+    .section-heading h2{
+      font-size:18px;
+      letter-spacing:-.5px;
+      margin:0
+    }
+
+    .section-tag{
+      font-size:10px;
+      text-transform:uppercase;
+      letter-spacing:.08em;
+      color:#8a7a4a;
+      background:#fff5d8;
+      padding:7px 10px;
+      border-radius:6px;
+      font-weight:750
+    }
+
+    .info-card{
+      background:white;
+      border:1px solid var(--line);
+      border-radius:16px;
+      overflow:hidden;
+      box-shadow:0 8px 25px rgba(49,43,24,.035)
+    }
+
+    .info-top{
+      padding:23px;
+      border-bottom:1px solid var(--line);
+      background:#fffdf7
+    }
+
+    .info-ip-label{
+      color:var(--muted);
+      font-size:10px;
+      text-transform:uppercase;
+      letter-spacing:.12em;
+      margin-bottom:9px
+    }
+
+    .info-main-ip{
+      font-size:clamp(22px,4vw,30px);
+      font-weight:750;
+      letter-spacing:-1px;
+      overflow-wrap:anywhere
+    }
+
+    .info-grid{
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr))
+    }
+
+    .info-item{
+      padding:17px 20px;
+      border-bottom:1px solid var(--line);
+      min-width:0
+    }
+
+    .info-item:nth-child(odd){
+      border-right:1px solid var(--line)
+    }
+
+    .info-label{
+      color:#999488;
+      font-size:10px;
+      text-transform:uppercase;
+      letter-spacing:.09em;
+      margin-bottom:7px
+    }
+
+    .info-value{
+      font-size:13px;
+      font-weight:650;
+      overflow-wrap:anywhere;
+      line-height:1.5
+    }
+
+    /* ACTIVITY LOG */
+
+    .log-section{
+      margin-top:35px
+    }
+
+    .log-card{
+      background:white;
+      border:1px solid var(--line);
+      border-radius:15px;
+      overflow:hidden
+    }
+
+    .log-header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:19px 21px;
+      border-bottom:1px solid var(--line)
+    }
+
+    .log-header strong{
+      font-size:13px
+    }
+
+    .clear-log{
+      border:0;
+      background:transparent;
+      color:#9a8958;
+      font-size:11px;
+      font-weight:700;
+      cursor:pointer
+    }
+
+    .log-list{
+      list-style:none;
+      margin:0;
+      padding:0
+    }
+
+    .log-entry{
+      padding:16px 21px;
+      border-bottom:1px solid #f0ede5;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px
+    }
+
+    .log-entry:last-child{border-bottom:0}
+
+    .log-left{
+      min-width:0
+    }
+
+    .log-ip{
+      font-size:12px;
+      font-weight:750;
+      overflow-wrap:anywhere
+    }
+
+    .log-time{
+      color:#999488;
+      font-size:10px;
+      margin-top:5px
+    }
+
+    .log-status{
+      font-size:10px;
+      font-weight:750;
+      color:#648c68;
+      background:#edf5ed;
+      border-radius:6px;
+      padding:6px 9px;
+      flex:none
+    }
+
+    .log-status.failed{
+      color:#a66c56;
+      background:#f9eee9
+    }
+
+    .empty-log{
+      text-align:center;
+      padding:25px 15px;
+      color:#999488;
+      font-size:12px
+    }
+
+    @media(max-width:560px){
+      .topbar{height:66px}
+      .status{font-size:10px}
+      .header-right{gap:10px}
+      .check-ip-btn{padding:9px 11px;font-size:10px}
+      main{margin-top:62px}
+      .panel-head{padding:18px 19px}
+      .result{padding:25px 19px;min-height:150px}
+      .actions{
+        padding:0 19px 20px;
+        align-items:flex-start;
+        flex-direction:column
+      }
+      .lookup{width:100%;justify-content:center}
+      .hint{max-width:260px}
+      footer{flex-direction:column}
+      .info-item{padding:14px}
+      .info-top{padding:19px}
+      .log-entry{padding:14px}
+    }
+
+    @media(max-width:380px){
+      .status{display:none}
+      .info-grid{grid-template-columns:1fr}
+      .info-item:nth-child(odd){border-right:0}
+    }
+  </style>
+</head>
+
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M12 3.5 20 7v5.2c0 4.3-3 7.1-8 8.8-5-1.7-8-4.5-8-8.8V7l8-3.5Z" stroke="currentColor" stroke-width="1.7"/>
+          <circle cx="12" cy="11" r="2.2" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M8.5 16c.8-1.4 2-2.1 3.5-2.1s2.7.7 3.5 2.1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+      </span>
+      AMBAip checker
+    </div>
+
+    <div class="header-right">
+      <div class="status">
+        <span class="status-dot"></span>
+        IP CHECKER <span style="color:#c8c3b7">/</span> ONLINE
+      </div>
+
+      <button class="check-ip-btn" id="openModal">
+        CHECK IP
+      </button>
+    </div>
+  </header>
+
+  <main>
+
+    <div class="eyebrow">A little tool for your connection</div>
+
+    <h1>cari tau ip lu lewat AMBA IP CHECK<br>IP address.</h1>
+
+    <p class="intro">
+      Cek alamat IP publik lu yang sedang digunakan perangkatmu.
+      Satu klik, hasilnya langsung tampil di sini.btw ini buatan saga support lah
+    </p>
+
+    <section class="panel" aria-label="IP address dashboard">
+
+      <div class="panel-head">
+        <span class="panel-title">Your connection</span>
+        <span class="panel-label">Dashboard / 01</span>
+      </div>
+
+      <div class="result" aria-live="polite">
+        <div class="result-label">Public IP address</div>
+
+        <div class="ip-row">
+          <span id="ipAddress">Belum diperiksa</span>
+
+          <button class="copy" id="copyBtn"
+            title="Salin alamat IP"
+            aria-label="Salin alamat IP" disabled>
+
+            <svg viewBox="0 0 24 24" fill="none">
+              <rect x="8" y="8" width="11" height="12" rx="2" stroke="currentColor" stroke-width="1.7"/>
+              <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h2" stroke="currentColor" stroke-width="1.7"/>
+            </svg>
+          </button>
+        </div>
+
+        <div id="message">
+          Tekan tombol ini njeng biar keluar hasilnya untuk melihat IP publik lu biar tau y.
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="lookup" id="lookupBtn">
+          <svg viewBox="0 0 24 24" fill="none">
+            <circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.8"/>
+            <path d="m16 16 4.2 4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <span>dipencet kont</span>
+        </button>
+
+        <span class="hint">
+          Hasil diperbarui setiap kali kamu menekan tombol.
+        </span>
+      </div>
+
+    </section>
+
+    <div class="bottom-note">
+      <svg viewBox="0 0 24 24" fill="none">
+        <path d="M12 3 20 6v5.5c0 4.3-3 7.5-8 9.5-5-2-8-5.2-8-9.5V6l8-3Z" stroke="currentColor" stroke-width="1.6"/>
+        <path d="M12 8v4m0 3h.01" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+      </svg>
+      <span>
+        AMBA IP menampilkan IP publik melalui layanan pemeriksa IP pihak ketiga.
+        Alamat IP dapat berubah tergantung jaringan yang kamu gunakan.
+      </span>
+    </div>
+
+    <!-- IP INFORMATION -->
+
+    <section class="information" id="information">
+
+      <div class="section-heading">
+        <h2>IP Information</h2>
+        <span class="section-tag">IP DETAILS / 02</span>
+      </div>
+
+      <div class="info-card">
+
+        <div class="info-top">
+          <div class="info-ip-label">Target IP Address</div>
+          <div class="info-main-ip" id="detailIp">-</div>
+        </div>
+
+        <div class="info-grid" id="infoGrid"></div>
+
+      </div>
+
+    </section>
+
+    <!-- ACTIVITY LOG -->
+
+    <section class="log-section">
+
+      <div class="section-heading">
+        <h2>Activity Log</h2>
+        <span class="section-tag">HISTORY / 03</span>
+      </div>
+
+      <div class="log-card">
+
+        <div class="log-header">
+          <strong>Recent activity</strong>
+          <button class="clear-log" id="clearLog">CLEAR LOG</button>
+        </div>
+
+        <ul class="log-list" id="logList">
+          <li class="empty-log">Belum ada aktivitas pemeriksaan IP MAKANYA DI CEK KALO MAU MUNCUL TOLOL.</li>
+        </ul>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <footer>
+    <span>© 2026 AMBA
+      Ip</span>
+    <span>Simple. Clear. Connected.</span>
+  </footer>
+
+
+  <!-- CHECK IP MODAL -->
+
+  <div class="modal-overlay" id="modalOverlay">
+
+    <div class="modal">
+
+      <div class="modal-header">
+        <div class="modal-title">Check IP Address</div>
+        <button class="close-modal" id="closeModal">&times;</button>
+      </div>
+
+      <p class="modal-description">
+        Masukkan alamat IPv4 atau IPv6 yang ingin kamu periksa.
+        Informasi IP akan ditampilkan di dashboard.
+      </p>
+
+      <form id="ipForm">
+
+        <label class="ip-input-label" for="targetIp">
+          IP Address
+        </label>
+
+        <input
+          type="text"
+          class="ip-input"
+          id="targetIp"
+          placeholder="Contoh: 8.8.8.8"
+          autocomplete="off"
+          required
+        />
+
+        <button type="submit" class="start-btn" id="startBtn">
+          MULAI
+        </button>
+
+      </form>
+
+    </div>
+  </div>
+
+
+  <script>
+
+    const lookupBtn = document.getElementById('lookupBtn');
+    const ipAddress = document.getElementById('ipAddress');
+    const message = document.getElementById('message');
+    const copyBtn = document.getElementById('copyBtn');
+
+    const openModal = document.getElementById('openModal');
+    const closeModal = document.getElementById('closeModal');
+    const modalOverlay = document.getElementById('modalOverlay');
+
+    const ipForm = document.getElementById('ipForm');
+    const targetIp = document.getElementById('targetIp');
+    const startBtn = document.getElementById('startBtn');
+
+    const information = document.getElementById('information');
+    const detailIp = document.getElementById('detailIp');
+    const infoGrid = document.getElementById('infoGrid');
+
+    const logList = document.getElementById('logList');
+    const clearLog = document.getElementById('clearLog');
+
+    let currentIp = '';
+
+    // OPEN MODAL
+
+    openModal.addEventListener('click', () => {
+      modalOverlay.classList.add('active');
+      targetIp.focus();
+    });
+
+    // CLOSE MODAL
+
+    closeModal.addEventListener('click', () => {
+      modalOverlay.classList.remove('active');
+    });
+
+    modalOverlay.addEventListener('click', (e) => {
+      if(e.target === modalOverlay){
+        modalOverlay.classList.remove('active');
+      }
+    });
+
+    // IP VALIDATION
+
+    function validIP(ip){
+
+      const ipv4 =
+        /^(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}$/;
+
+      const ipv6 =
+        /^(?=.*:)[0-9a-fA-F:]{2,45}$/;
+
+      return ipv4.test(ip) || ipv6.test(ip);
+    }
+
+    // FORMAT INFORMATION
+
+    function addInfo(label, value){
+
+      const item = document.createElement('div');
+      item.className = 'info-item';
+
+      const labelElement = document.createElement('div');
+      labelElement.className = 'info-label';
+      labelElement.textContent = label;
+
+      const valueElement = document.createElement('div');
+      valueElement.className = 'info-value';
+      valueElement.textContent =
+        value === null || value === undefined || value === ''
+        ? 'Tidak tersedia'
+        : String(value);
+
+      item.appendChild(labelElement);
+      item.appendChild(valueElement);
+
+      infoGrid.appendChild(item);
+    }
+
+    // DISPLAY IP INFORMATION
+
+    function displayInformation(data){
+
+      detailIp.textContent = data.ip || '-';
+
+      infoGrid.innerHTML = '';
+
+      const connection = data.connection || {};
+      const timezone = data.timezone || {};
+      const security = data.security || {};
+
+      const fields = [
+        ['IP Version', data.type],
+        ['Country', data.country],
+        ['Country Code', data.country_code],
+        ['Continent', data.continent],
+        ['Region / State', data.region],
+        ['City', data.city],
+        ['Postal Code', data.postal],
+        ['Latitude', data.latitude],
+        ['Longitude', data.longitude],
+        ['Timezone', timezone.id],
+        ['UTC Offset', timezone.utc],
+        ['ISP', connection.isp],
+        ['Organization', connection.org],
+        ['ASN', connection.asn],
+        ['Proxy', security.proxy],
+        ['VPN', security.vpn],
+        ['Tor', security.tor],
+        ['Hosting', security.hosting]
+      ];
+
+      fields.forEach(([label,value]) => {
+        addInfo(label,value);
+      });
+
+      information.classList.add('show');
+    }
+
+    // ACTIVITY LOG
+
+    function addLog(ip, success){
+
+      const empty = logList.querySelector('.empty-log');
+      if(empty) empty.remove();
+
+      const entry = document.createElement('li');
+      entry.className = 'log-entry';
+
+      const left = document.createElement('div');
+      left.className = 'log-left';
+
+      const ipText = document.createElement('div');
+      ipText.className = 'log-ip';
+      ipText.textContent = ip;
+
+      const time = document.createElement('div');
+      time.className = 'log-time';
+      time.textContent = new Date().toLocaleString('id-ID');
+
+      const status = document.createElement('span');
+      status.className = success
+        ? 'log-status'
+        : 'log-status failed';
+
+      status.textContent = success
+        ? 'SUCCESS'
+        : 'FAILED';
+
+      left.appendChild(ipText);
+      left.appendChild(time);
+
+      entry.appendChild(left);
+      entry.appendChild(status);
+
+      logList.prepend(entry);
+
+      // Maximum 10 log entries
+
+      while(logList.children.length > 10){
+        logList.lastElementChild.remove();
+      }
+    }
+
+    // CHECK IP FUNCTION
+
+    async function checkIP(ip){
+
+      startBtn.disabled = true;
+      startBtn.textContent = 'CHECKING...';
+
+      message.textContent = 'Mengambil informasi IP...';
+
+      try{
+
+        const response = await fetch(
+          'https://ipwho.is/' + encodeURIComponent(ip),
+          {cache:'no-store'}
+        );
+
+        if(!response.ok){
+          throw new Error('Request failed');
+        }
+
+        const data = await response.json();
+
+        if(!data.success){
+          throw new Error(data.message || 'IP lookup failed');
+        }
+
+        currentIp = data.ip;
+
+        ipAddress.textContent = data.ip;
+        copyBtn.disabled = false;
+
+        message.textContent = 'Berhasil ditemukan · Public IP';
+
+        displayInformation(data);
+
+        addLog(data.ip,true);
+
+        modalOverlay.classList.remove('active');
+
+        // Scroll to information
+
+        setTimeout(() => {
+          information.scrollIntoView({
+            behavior:'smooth',
+            block:'start'
+          });
+        },200);
+
+      }catch(error){
+
+        message.textContent =
+          'Gagal mengambil informasi: ' + error.message;
+
+        addLog(ip,false);
+
+        console.error(error);
+
+      }finally{
+
+        startBtn.disabled = false;
+        startBtn.textContent = 'MULAI';
+
+      }
+    }
+
+    // SUBMIT IP FORM
+
+    ipForm.addEventListener('submit', async (e) => {
+
+      e.preventDefault();
+
+      const ip = targetIp.value.trim();
+
+      if(!validIP(ip)){
+        message.textContent = 'Format IP tidak valid.';
+        targetIp.setCustomValidity('Masukkan alamat IPv4 atau IPv6 yang valid.');
+        targetIp.reportValidity();
+        targetIp.setCustomValidity('');
+        return;
+      }
+
+      await checkIP(ip);
+
+    });
+
+    // AUTOMATIC PUBLIC IP LOOKUP
+
+    lookupBtn.addEventListener('click', async () => {
+
+      lookupBtn.disabled = true;
+      lookupBtn.querySelector('span').textContent = 'Checking…';
+
+      message.textContent = 'Menghubungkan ke layanan IP…';
+
+      try{
+
+        const response = await fetch(
+          'https://api.ipify.org?format=json',
+          {cache:'no-store'}
+        );
+
+        if(!response.ok){
+          throw new Error('Request failed');
+        }
+
+        const data = await response.json();
+
+        if(!data.ip){
+          throw new Error('IP not found');
+        }
+
+        await checkIP(data.ip);
+
+      }catch(error){
+
+        currentIp = '';
+        ipAddress.textContent = 'Tidak tersedia ip';
+        copyBtn.disabled = true;
+
+        message.textContent =
+          'kontol harus pake internet lah kalo mau pake';
+
+        console.error(error);
+
+      }finally{
+
+        lookupBtn.disabled = false;
+        lookupBtn.querySelector('span').textContent = 'Lookup';
+
+      }
+
+    });
+
+    // COPY IP
+
+    copyBtn.addEventListener('click', async () => {
+
+      if(!currentIp) return;
+
+      try{
+
+        await navigator.clipboard.writeText(currentIp);
+
+        message.textContent = 'Alamat IP berhasil disalin.';
+
+      }catch{
+
+        message.textContent =
+          'Tidak dapat menyalin otomatis di browser ini.';
+
+      }
+
+    });
+
+    // CLEAR LOG
+
+    clearLog.addEventListener('click', () => {
+
+      logList.innerHTML =
+        '<li class="empty-log">Belum ada aktivitas pemeriksaan IP.</li>';
+
+    });
+
+  </script>
+
+</body>
+</html>
